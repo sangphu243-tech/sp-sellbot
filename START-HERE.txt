@@ -1,0 +1,10 @@
+SP SellBot V2.1 — Hướng dẫn nhanh
+
+1. Cài Node.js 24 trở lên. Giải nén ZIP, nhấp START.bat trên Windows hoặc chạy npm start trong Terminal.
+2. Khách hàng: http://127.0.0.1:8080/. Quản trị: http://127.0.0.1:8080/admin. Mã quản trị ngẫu nhiên được in trong Terminal nếu chưa cấu hình.
+3. Nhập sản phẩm, mức giá, tỷ lệ hoa hồng và link affiliate HTTPS được phép. Sản phẩm mẫu chỉ để demo. Không nhập thông tin cá nhân vào mã đối soát.
+4. Chạy npm test để kiểm tra 25 bài test; npm run test:legacy để chạy kiểm tra V2 cũ. DB kiểm thử tạm, không ghi vào database thật.
+5. Muốn dùng AI, cài Ollama và xem README. Muốn xuất MP4, cài FFmpeg + FFprobe với drawtext, libx264 và DejaVu Sans.
+6. Muốn chụp giao diện bằng Chromium: cài Python, chạy python -m pip install -r tests/requirements.txt, python -m playwright install chromium, rồi python tests/ui_test.py .
+7. Sao lưu shop.db khi đã tắt server trước khi nâng cấp. Bản gốc V2 không bị thay đổi. Chưa xác minh UI thực tế, model Ollama thật hay Docker trên môi trường kiểm thử hiện tại.
+8. Đọc README.md và docs/TEST-REPORT.md trước khi triển khai. Đây là MVP cho affiliate, không chốt đơn/thanh toán trực tiếp hay tự đăng lên sàn.

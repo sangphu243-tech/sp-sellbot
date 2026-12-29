@@ -1,0 +1,13 @@
+{
+  "name": "sp-sellbot",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Vietnamese affiliate shopping assistant and content workflow",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/api.test.mjs",
+    "test:legacy": "node check.mjs"
+  }
+}

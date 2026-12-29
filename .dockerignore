@@ -1,0 +1,11 @@
+.git
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+*.log
+node_modules
+test-results
+SellBot_UI_results_*

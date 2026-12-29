@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SP SellBot · Trợ lý mua sắm</title><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f6f6ef;color:#163b33;font:16px/1.55 system-ui;max-width:1160px;padding:0 5% 80px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:24px 0;font-size:21px;letter-spacing:-1px}header img{width:33px;vertical-align:middle;margin-right:9px}a{color:inherit;font-size:14px;letter-spacing:0}section,article{background:white;padding:22px;border-radius:22px;margin-bottom:18px;overflow-wrap:anywhere}section{background:radial-gradient(ellipse at top right,#346952,transparent 55%),#113d35;color:white;padding:clamp(20px,5vw,55px)}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.05em;line-height:1.12;margin:20px 0}h2,h3{letter-spacing:-.035em;margin:10px 0}small{font-size:13px}section small{color:#daff94;letter-spacing:2px;font-weight:700}input,textarea,button{font:inherit;border:1px solid #d8e3df;border-radius:12px;padding:13px;width:100%;margin:5px 0}button{background:#153d35;color:white;font-weight:600;cursor:pointer;width:auto;border:none}button:hover{opacity:.85}section button{background:#d6ff89;color:#10382e}.line input{flex:1;min-width:140px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:16px}article{display:flex;flex-direction:column;border:1px solid #e4e7df}article p{color:#50655e;flex:1;margin:4px 0 16px}strong{font-size:21px}.pic{background:#e8efe5;border-radius:15px;height:165px;width:100%;object-fit:contain;display:grid;place-items:center;font-size:59px}.chip{background:#ffffff15;color:white;border:1px solid #ffffff45;font-size:13px;padding:7px 12px;border-radius:24px}#reply{white-space:pre-line}#note{color:#805720}button:disabled{opacity:.5;cursor:wait}#alert{position:fixed;bottom:10px;background:#902e20;color:white;border-radius:12px;padding:12px}#alert:empty{display:none}
+</style>
+<header><b><img src="/icon.svg" alt="">SP SellBot</b><a href="/admin">Quản trị ↗</a></header>
+<main></main><div id="alert" role="alert"></div>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),money=n=>n.toLocaleString('vi-VN')+' ₫',esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let key='',items=[]
+async function api(path,data){
+ $('#alert').textContent=''
+ let r=await fetch('/'+path,data?{method:'POST',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify(data)}:{})
+ let t=await r.json();if(!r.ok)throw Error(t.error||'Có lỗi xảy ra');return t}
+window.onunhandledrejection=e=>$('#alert').textContent=e.reason.message
+function cards(a){
+ $('#cards').innerHTML=a.length?a.map(p=>`<article>${p.image?'<img class="pic" referrerpolicy="no-referrer" src="'+esc(p.image)+'" alt="">':'<div class="pic">'+(['','🖱️','💻','🎧'][-p.id]||'✦')+'</div>'}<h3>${esc(p.name)}</h3><p>${esc(p.details)}</p><strong>${money(p.price)}</strong><button onclick="go(${p.id})" ${p.id<0?'disabled':''}>${p.id<0?'Sản phẩm mẫu':'Xem tại sàn ↗'}</button></article>`).join(''):'<article><p>Không có sản phẩm phù hợp.</p></article>'}
+async function go(id){location.assign((await api('go',{id})).url)}
+async function shop(){
+ items=await api('products')
+ main.innerHTML=`<section><small>✦ SP SELLBOT • TRỢ LÝ MUA SẮM</small><h1>Bạn đang tìm gì?</h1><p>Cho mình biết nhu cầu và ngân sách để chọn món phù hợp.</p>
+ <form class="line"><input required maxlength="300" aria-label="Câu hỏi" placeholder="Ví dụ, tai nghe dưới 400k"><button>Tư vấn ↗</button></form>
+ <div id="chips"></div><div id="reply" aria-live="polite"></div></section>
+ <b id="note">${items[0]?.id<0?'Đang dùng danh mục mẫu • Chưa mở bán':''}</b>
+ <div class="line"><h2 id="title">Bộ sưu tập</h2><button onclick="location.reload()">Xem tất cả</button></div><p><small>Giá tham khảo. SP SellBot có thể nhận hoa hồng khi bạn mua qua liên kết. Giao dịch và đổi trả thực hiện tại sàn.</small></p><div class="grid" id="cards"></div>`
+ cards(items)
+ for(let p of items.slice(0,3)){let el=document.createElement('button');el.className='chip';el.textContent=p.name;el.onclick=()=>{$('input').value=p.name;$('form').requestSubmit()};$('#chips').append(el,' ')}
+ $('form').onsubmit=async e=>{e.preventDefault();if($('form button').disabled)return;$('form button').disabled=true;$('#reply').textContent='Đang chọn sản phẩm…'
+ try{let t=await api('ask',{q:$('input').value.trim()});$('#reply').textContent='\n'+(t.ai?'AI · ':'Bộ lọc · ')+t.reply;cards(t.picks);$('#title').textContent='Gợi ý cho bạn'}catch(e){$('#reply').textContent=e.message}finally{$('form button').disabled=false}}}
+shop().then(()=>{let id=Number(new URLSearchParams(location.search).get('p'));if(id>0){let a=items.filter(x=>x.id===id);cards(a);$('#title').textContent=a.length?'Sản phẩm bạn chọn':'Sản phẩm đã ẩn';$('#title').scrollIntoView()}})
+</script></html>

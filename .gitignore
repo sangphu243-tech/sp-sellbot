@@ -1,0 +1,13 @@
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example
+*.log
+node_modules/
+__pycache__/
+SellBot_UI_results_*/
+test-results/
+.DS_Store
